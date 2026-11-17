@@ -1,6 +1,6 @@
 import type { PoolBrand } from "@/content/sample-brands";
 import type { BrandProfile, RankOutput } from "./llm";
-import type { FounderInput } from "./rules";
+import { tidyQuote, type FounderInput } from "./rules";
 
 /**
  * Wizard of Oz mode.
@@ -75,42 +75,32 @@ const tokens = (s: string) =>
     .split(/\s+/)
     .filter((w) => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w));
 
-/** A few words of the original text around a keyword, copied exactly so the quote check passes. */
+/** A few words of the original text around a keyword, kept inside its own sentence so quotes don't cut off mid-thought. */
 function phraseAround(text: string, word: string) {
-  const words = text.split(/\s+/);
-  const i = words.findIndex((w) => w.toLowerCase().replace(/[^a-z0-9'\-]/g, "") === word);
-  if (i === -1) return word;
-  return words
-    .slice(Math.max(0, i - 2), i + 3)
-    .join(" ")
-    .replace(/[.,;:!?]+$/, "");
+  for (const s of text.split(/(?<=[.!?])\s+/)) {
+    const words = s.split(/\s+/);
+    const i = words.findIndex((w) => w.toLowerCase().replace(/[^a-z0-9'\-]/g, "") === word);
+    if (i !== -1) return tidyQuote(words.slice(Math.max(0, i - 2), i + 3).join(" "), word);
+  }
+  return word;
 }
 
-/** Shared words that make a good, readable reason, with how to say them. */
-const INTERESTS: Record<string, string> = {
-  pilates: "are into Pilates",
-  yoga: "are into yoga",
-  barre: "are into barre",
-  wellness: "are into wellness",
-  creators: "follow wellness creators",
-  clean: "want clean products",
-  "non-toxic": "want non-toxic products",
-  organic: "buy organic",
-  natural: "prefer natural products",
-  ingredients: "care what goes into their products",
-  label: "read every label",
-  "fragrance-free": "avoid fragrance",
-  irritated: "have easily irritated skin",
-  sensitive: "have sensitive skin",
-  gifts: "buy a lot of gifts",
-  gift: "buy a lot of gifts",
-  sleep: "care about their sleep",
-  repeat: "buy again and again",
-  "eco-conscious": "try to cut down on waste",
-  students: "are students",
-  dogs: "are dog people",
-  dog: "are dog people",
-  trail: "spend time outdoors",
+/** Specific = an activity, life stage or need. Only these can make a "Strong fit". */
+const SPECIFIC: Record<string, string> = {
+  pilates: "go to Pilates", yoga: "do yoga", barre: "do barre", label: "read every label",
+  "fragrance-free": "avoid fragrance", irritated: "have easily irritated skin", sensitive: "have sensitive skin",
+  sleep: "care about their sleep", students: "are students", dogs: "are dog people", dog: "are dog people",
+  trail: "run or hike trails", runners: "are runners", hikers: "are hikers", ultra: "train for ultra races",
+  races: "sign up for races", baby: "have a new baby", parents: "are new parents", gamers: "are gamers",
+  lift: "lift weights", macros: "track macros",
+};
+
+/** Generic = values almost every DTC brand claims. They can support a match but never make it Strong. */
+const GENERIC: Record<string, string> = {
+  wellness: "are into wellness", creators: "follow creators online", clean: "want clean products",
+  "non-toxic": "want non-toxic products", organic: "buy organic", natural: "prefer natural products",
+  ingredients: "care what goes into their products", gifts: "buy a lot of gifts", gift: "buy a lot of gifts",
+  repeat: "buy again and again", "eco-conscious": "try to cut down on waste", sustainable: "care about sustainability",
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -125,11 +115,14 @@ export async function wizardProfile(f: FounderInput): Promise<BrandProfile> {
       ? "budget"
       : "mid";
   return {
+    in_scope: true,
+    scope_note: "",
     enough_detail: true,
     missing: [],
     product: f.category === "Other" ? "Products" : f.category,
     customer: firstSentence,
     price_tier,
+    specific_traits: Object.keys(SPECIFIC).filter((k) => text.includes(k)).slice(0, 3).map((k) => SPECIFIC[k]),
     values: VALUE_WORDS.filter((v) => text.includes(v)).slice(0, 4),
   };
 }
@@ -145,11 +138,17 @@ export async function wizardRank(f: FounderInput, candidates: PoolBrand[]): Prom
       const hit = family.find((w) => productText.includes(w));
       const shared = [...new Set(tokens(`${c.audience} ${c.product}`))].filter((w) => founderWords.has(w));
       const customerWords = shared.filter((w) => !WEAK.has(w) && !PRICE.has(w));
-      const score = shared.reduce((s, w) => s + (WEAK.has(w) || PRICE.has(w) ? 0.5 : 1), 0);
-      // No real customer overlap means no match, however similar the price.
-      const fit = customerWords.length === 0 ? "low" : score >= 3 ? "high" : score >= 2 ? "medium" : "low";
-      const readable = customerWords.filter((w) => w in INTERESTS);
-      const strong = (readable.length ? readable : customerWords).slice(0, 2);
+      const spec = customerWords.filter((w) => w in SPECIFIC);
+      const gen = customerWords.filter((w) => w in GENERIC);
+      const score = shared.reduce((s, w) => s + (WEAK.has(w) || PRICE.has(w) ? 0.5 : 1), 0) + spec.length;
+      // Strong needs a specific shared trait. General words alone top out at "medium".
+      const fit = customerWords.length === 0 ? "low" : spec.length && score >= 3 ? "high" : score >= 2 ? "medium" : "low";
+      const src = `${c.audience} ${c.product}`;
+      const mk = (w: string) => ({
+        point: `Both of your customers ${(SPECIFIC[w] ?? GENERIC[w]) || "are described in a very similar way"}.`,
+        founder_quote: phraseAround(f.audience, w),
+        partner_quote: phraseAround(src, w),
+      });
       const both = f.formats.filter((x) => c.formats.includes(x));
       const format = (both[0] ?? c.formats[0] ?? "Email & SMS cross-sell") as RankOutput["candidates"][number]["suggested_format"];
 
@@ -157,12 +156,9 @@ export async function wizardRank(f: FounderInput, candidates: PoolBrand[]): Prom
         id: c.id,
         competes: Boolean(hit),
         competes_reason: hit ? `They sell ${c.product.toLowerCase()}, which your customer could buy instead of yours.` : "",
+        specific: spec.length ? mk(spec[0]) : null,
         fit,
-        reasons: strong.map((w) => ({
-          point: w in INTERESTS ? `Both of your customers ${INTERESTS[w]}.` : "You describe your customers in a very similar way.",
-          founder_quote: phraseAround(f.audience, w),
-          partner_quote: phraseAround(`${c.audience} ${c.product}`, w),
-        })),
+        reasons: [...spec.slice(1), ...gen].slice(0, 2).map(mk),
         suggested_format: format,
         format_why: both.length
           ? "You both said you'd be up for this one."

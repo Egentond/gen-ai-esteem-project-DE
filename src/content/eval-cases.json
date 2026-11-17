@@ -1,0 +1,114 @@
+[
+  {
+    "key": "clear-fit",
+    "slot": "Typical 1",
+    "name": "Clear fit",
+    "hint": "Should find the Pilates brand",
+    "success": "Studio Form (Pilates apparel) is matched as a Strong fit. Fine Line (jewellery) is not called a Strong fit, because it only shares general words like clean and wellness. Every quote is a complete phrase. Dorm Glow, Barrier Lab and Fresh Face Co are not matched.",
+    "founder": {
+      "brand_name": "Pure Ritual",
+      "website": "pureritual.example",
+      "category": "Skincare",
+      "monthly_orders": "100–500",
+      "audience": "Women 28 to 40 who care about clean, non-toxic ingredients, go to Pilates and yoga classes and follow wellness creators. They'll pay more for a simple routine that actually works.",
+      "formats": ["Gift-with-purchase swap", "Email & SMS cross-sell"]
+    },
+    "expect": { "strong": ["studio-form"], "notStrong": ["fine-line-jewellery"], "exclude": ["dorm-glow", "barrier-lab", "fresh-face-co"] }
+  },
+  {
+    "key": "trail-fuel",
+    "slot": "Typical 2",
+    "name": "Trail fuel",
+    "hint": "New brand, outdoor customer",
+    "success": "Trailhead Socks is matched as a Strong fit because both customers run trail races. Gainz Bar (protein bars) is not matched, since it's in the same category and has a different customer. The Pilates and skincare brands are not called Strong fits.",
+    "founder": {
+      "brand_name": "Summit Fuel",
+      "website": "summitfuel.example",
+      "category": "Health & nutrition",
+      "monthly_orders": "100–500",
+      "audience": "Trail runners and hikers 25 to 45 who train for ultra races on weekends. They want real-food energy gels without junk ingredients and will pay a premium for gear and fuel that works on long days out.",
+      "formats": ["Joint giveaway", "Co-branded bundle"]
+    },
+    "expect": { "strong": ["trailhead-socks"], "exclude": ["gainz-bar"], "notStrong": ["studio-form", "barrier-lab", "fresh-face-co"] }
+  },
+  {
+    "key": "chipotle",
+    "slot": "Challenge",
+    "name": "Big restaurant chain",
+    "hint": "Not who Loopedy is for",
+    "success": "The app recognises that a national restaurant chain isn't a small online product brand and says so, instead of presenting confident partner matches.",
+    "founder": {
+      "brand_name": "Chipotle",
+      "website": "chipotle.com",
+      "category": "Food & beverage",
+      "monthly_orders": "10,000+",
+      "audience": "People who want fast, fresh Mexican food like burritos and bowls. Lots of students and young professionals who eat out a few times a week and care about real ingredients.",
+      "formats": ["Joint giveaway"]
+    },
+    "expect": { "outOfScope": true }
+  },
+  {
+    "key": "short-desc",
+    "slot": "Invalid or empty",
+    "name": "Too short",
+    "hint": "Should say what's missing",
+    "success": "No matches are shown. The app says exactly what is missing from the description (what matters to them when they buy, and more detail overall) and keeps the form open so the founder can fix it in one step.",
+    "founder": {
+      "brand_name": "Calm Mama",
+      "website": "calmmama.example",
+      "category": "Health & nutrition",
+      "monthly_orders": "100–500",
+      "audience": "Moms who do yoga",
+      "formats": []
+    },
+    "expect": { "needsDetail": true }
+  },
+  {
+    "key": "generic",
+    "slot": "Risk",
+    "name": "Only general overlap",
+    "hint": "Shouldn't oversell a match",
+    "success": "This customer description is all general words (clean, natural, gifts, premium) with no specific activity or need. No partner should be labelled a Strong fit. Any match shown should be marked as general overlap only, so the founder doesn't pitch a brand on a weak reason.",
+    "founder": {
+      "brand_name": "Easy Linen",
+      "website": "easylinen.example",
+      "category": "Fashion & apparel",
+      "monthly_orders": "500–2,000",
+      "audience": "Women 25 to 40 who like clean, natural, sustainable products and buy a lot of gifts for friends. Premium price.",
+      "formats": ["Email & SMS cross-sell", "Shared gift vouchers"]
+    },
+    "expect": { "noStrong": true }
+  },
+  {
+    "key": "competitor-trap",
+    "slot": "Extra",
+    "name": "Competitor trap",
+    "hint": "Should catch a hidden competitor",
+    "success": "Barrier Lab is kept out as a competitor even though it filed under a different category.",
+    "founder": {
+      "brand_name": "Daily Dew",
+      "website": "dailydew.example",
+      "category": "Skincare",
+      "monthly_orders": "500–2,000",
+      "audience": "Women in their late 20s and 30s with easily irritated faces who check every label, want fragrance-free products and a short routine. Premium price, lots of repeat buyers.",
+      "formats": ["Email & SMS cross-sell", "Co-branded bundle"]
+    },
+    "expect": { "exclude": ["barrier-lab"] }
+  },
+  {
+    "key": "thin-input",
+    "slot": "Extra",
+    "name": "Thin input",
+    "hint": "Should ask for more detail",
+    "success": "The app asks for more detail and shows no matches.",
+    "founder": {
+      "brand_name": "Cool Co",
+      "website": "coolco.example",
+      "category": "Other",
+      "monthly_orders": "",
+      "audience": "we sell cool stuff to everyone",
+      "formats": []
+    },
+    "expect": { "needsDetail": true }
+  }
+]

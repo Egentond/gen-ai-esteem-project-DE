@@ -110,6 +110,15 @@ function Results({ state }: { state: Extract<MatchState, { status: "done" }> }) 
     );
   }
 
+  if (result.status === "out_of_scope") {
+    return (
+      <div role="status" className="rounded-3xl border border-line bg-butter/40 p-8">
+        <h2 className="font-display text-2xl font-bold">Loopedy probably isn&apos;t the right fit for you.</h2>
+        <p className="mt-3">{result.note}</p>
+      </div>
+    );
+  }
+
   if (result.status === "error") {
     return (
       <div role="alert" className="rounded-3xl border border-coral/40 bg-coral/10 p-8">
@@ -186,7 +195,7 @@ function MatchCard({ match, rank, founder }: { match: Match; rank: number; found
           {rank}. {match.brand_name}
         </p>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${match.fit === "high" ? "bg-mint" : "bg-butter"}`}>
-          {match.fit === "high" ? "Strong fit" : "Possible fit"}
+          {match.label}
         </span>
       </div>
       <p className="mt-1 text-sm text-muted">

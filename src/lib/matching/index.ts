@@ -2,7 +2,7 @@ import { samplePool, type PoolBrand } from "@/content/sample-brands";
 import type Anthropic from "@anthropic-ai/sdk";
 import { getClient, profileBrand, rankCandidates, MODEL, type BrandProfile } from "./llm";
 import { WIZARD_LABEL, wizardOn, wizardProfile, wizardRank } from "./wizard";
-import { filterCandidates, quoteAppears, thinInputCheck, type FounderInput, type RemovedCandidate } from "./rules";
+import { filterCandidates, quoteAppears, thinInputCheck, tidyQuote, dedupeReasons, type FounderInput, type RemovedCandidate } from "./rules";
 
 export type Match = {
   id: string;
@@ -11,6 +11,10 @@ export type Match = {
   category: string;
   product: string;
   fit: "high" | "medium";
+  /** "Strong fit", "Possible fit" or "Possible fit · general overlap only" */
+  label: string;
+  /** True when the model said "high" but the evidence check couldn't confirm a specific shared trait. */
+  downgraded: boolean;
   reasons: { point: string; founder_quote: string; partner_quote: string }[];
   suggested_format: string;
   format_why: string;
@@ -18,6 +22,7 @@ export type Match = {
 
 export type MatchResult =
   | { status: "needs_detail"; missing: string[]; caughtBy: "rules" | "model" }
+  | { status: "out_of_scope"; note: string }
   | {
       status: "ok";
       profile: BrandProfile;
@@ -53,6 +58,7 @@ export async function findMatches(
   try {
     // 2. Profile the founder's brand. The model can also say "not enough detail".
     const profile = ai ? await profileBrand(ai, founder) : await wizardProfile(founder);
+    if (!profile.in_scope) return { status: "out_of_scope", note: profile.scope_note };
     if (!profile.enough_detail) {
       return { status: "needs_detail", missing: profile.missing.length ? profile.missing : ["More about who your customer is."], caughtBy: "model" };
     }
@@ -82,11 +88,25 @@ export async function findMatches(
       if (r.fit === "low") continue;
 
       const partnerText = `${c.audience} ${c.product}`;
-      const grounded = r.reasons.filter((x) => quoteAppears(x.founder_quote, founderText) && quoteAppears(x.partner_quote, partnerText));
-      if (grounded.length === 0) {
+      const tidy = (x: { point: string; founder_quote: string; partner_quote: string }) => ({
+        ...x,
+        founder_quote: tidyQuote(x.founder_quote),
+        partner_quote: tidyQuote(x.partner_quote),
+      });
+      const real = (x: { founder_quote: string; partner_quote: string } | null) =>
+        !!x && quoteAppears(x.founder_quote, founderText) && quoteAppears(x.partner_quote, partnerText);
+      const specific = r.specific ? tidy(r.specific) : null;
+      const specificOk = real(specific);
+      const grounded = r.reasons.map(tidy).filter(real);
+      if (!specificOk && grounded.length === 0) {
         removedByModel.push({ id: c.id, brand_name: c.brand_name, reason: "Dropped: none of the model's reasons quoted the applications accurately." });
         continue;
       }
+
+      // Safeguard: "Strong fit" must rest on a specific shared trait backed by real quotes.
+      // If the model says high but can't show one, lower it instead of trusting the label.
+      const fit = r.fit === "high" && !specificOk ? "medium" : r.fit;
+      const label = fit === "high" ? "Strong fit" : specificOk ? "Possible fit" : "Possible fit · general overlap only";
 
       matches.push({
         id: c.id,
@@ -94,8 +114,10 @@ export async function findMatches(
         website: c.website,
         category: c.category,
         product: c.product,
-        fit: r.fit,
-        reasons: grounded,
+        fit,
+        label,
+        downgraded: fit !== r.fit,
+        reasons: dedupeReasons(specificOk && specific ? [specific, ...grounded] : grounded).slice(0, 3),
         suggested_format: r.suggested_format,
         format_why: r.format_why,
       });

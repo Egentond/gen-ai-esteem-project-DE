@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loopedy Match</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one 760px column in the Loopedy cream/ink/coral system. Form first, then the five steps, then results. */
+:root {
+  --bg: #fbf7f0; --paper: #ffffff; --ink: #1c1a2b; --muted: #5f5b70; --line: #e8e1d4;
+  --coral: #ff5a36; --coral-ink: #c8381a; --on-coral: #ffffff;
+  --lilac: #e4dcff; --mint: #d3f1e0; --mint-ink: #1d6b44; --butter: #fff0bd; --butter-ink: #7a5a00;
+  --chip-ink: #1c1a2b; --chip-cream: #fbf7f0;
+  --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15131d; --paper: #1e1b29; --ink: #f3eee6; --muted: #aaa4b8; --line: #34304a;
+    --coral: #ff6b4a; --coral-ink: #ff9a80; --on-coral: #1a0b06;
+    --lilac: #2e2747; --mint: #183a2a; --mint-ink: #8fe0b4; --butter: #3a3014; --butter-ink: #f3d67a;
+    --chip-ink: #f3eee6; --chip-cream: #15131d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15131d; --paper: #1e1b29; --ink: #f3eee6; --muted: #aaa4b8; --line: #34304a;
+  --coral: #ff6b4a; --coral-ink: #ff9a80; --on-coral: #1a0b06;
+  --lilac: #2e2747; --mint: #183a2a; --mint-ink: #8fe0b4; --butter: #3a3014; --butter-ink: #f3d67a;
+  --chip-ink: #f3eee6; --chip-cream: #15131d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header.top { border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; flex-wrap: wrap; }
+.logo { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+.modes { display: inline-flex; align-items: center; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 13px; }
+.modes button { font: inherit; font-weight: 600; border: 0; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.modes button[aria-pressed="true"] { background: var(--chip-ink); color: var(--chip-cream); }
+.modes button[disabled] { opacity: 0.45; cursor: not-allowed; }
+.modenote { font-size: 12.5px; color: var(--muted); width: 100%; text-align: right; margin: -6px 0 0; }
+
+main { padding-block: 40px 64px; display: grid; gap: 30px; }
+.eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--coral-ink); margin: 0; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 5vw, 40px); line-height: 1.08; letter-spacing: -0.02em; margin: 8px 0 12px; text-wrap: balance; }
+.lede { color: var(--muted); font-size: 17px; max-width: 60ch; margin: 0; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.examples > span { color: var(--muted); margin-right: 2px; }
+.chip { font: inherit; font-weight: 500; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 6px 13px; border-radius: 999px; cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--chip-ink); color: var(--chip-cream); border-color: var(--chip-ink); }
+.chip small { display: block; font-size: 11.5px; font-weight: 400; opacity: 0.75; }
+
+form.card { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 4vw, 30px); display: grid; gap: 18px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0; }
+label.f em, .help { font-style: normal; font-weight: 400; color: var(--muted); }
+.help { font-size: 13.5px; margin: -2px 0 2px; }
+input[type="text"], select, textarea { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; width: 100%; }
+textarea { resize: vertical; min-height: 104px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.err { color: var(--coral-ink); font-size: 13px; font-weight: 500; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px; }
+legend em { font-style: normal; font-weight: 400; color: var(--muted); }
+.formats { display: flex; flex-wrap: wrap; gap: 8px; }
+.formats input { position: absolute; opacity: 0; pointer-events: none; }
+.formats label span { display: inline-block; font-size: 13.5px; font-weight: 500; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; background: var(--paper); }
+.formats input:checked + span { background: var(--chip-ink); color: var(--chip-cream); border-color: var(--chip-ink); }
+.formats input:focus-visible + span { outline: 2px solid var(--coral); outline-offset: 2px; }
+
+/* Live checklist under the customer description */
+ul.covers { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 500; }
+ul.covers li { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+ul.covers li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
+ul.covers li[data-ok="true"] { color: var(--mint-ink); }
+ul.covers li[data-ok="true"]::before { background: var(--mint-ink); border-color: var(--mint-ink); box-shadow: inset 0 0 0 2.5px var(--paper); }
+.count { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+
+.btn { font: inherit; font-weight: 600; font-size: 15.5px; border: 0; border-radius: 999px; padding: 13px 24px; cursor: pointer; }
+.btn.primary { background: var(--coral); color: var(--on-coral); box-shadow: 0 2px 0 0 var(--ink); justify-self: start; }
+.btn.primary:hover { filter: brightness(0.95); }
+.btn.primary[disabled] { opacity: 0.6; cursor: progress; }
+.btn.dark { background: var(--ink); color: var(--bg); padding: 9px 18px; font-size: 14px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 9px 18px; font-size: 14px; }
+.btn.small { padding: 6px 13px; font-size: 13px; }
+.link { font: inherit; font-weight: 600; color: var(--coral-ink); background: none; border: 0; padding: 0; cursor: pointer; }
+
+.needs { background: var(--butter); color: var(--ink); border-radius: 18px; padding: 18px 22px; display: grid; gap: 8px; }
+.needs h2 { font-size: 19px; }
+.needs ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.needs .src { font-size: 12.5px; color: var(--butter-ink); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.needs p { margin: 0; }
+
+ol.pipe { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); overflow: hidden; }
+ol.pipe li { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+ol.pipe li:first-child { border-top: 0; }
+.dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+li[data-s="run"] .dot { border-color: var(--coral); color: var(--coral-ink); animation: pulse 0.9s ease-in-out infinite; }
+li[data-s="done"] .dot { background: var(--mint); border-color: var(--mint); color: var(--mint-ink); }
+li[data-s="stop"] .dot { background: var(--butter); border-color: var(--butter); color: var(--butter-ink); }
+li[data-s="wait"] { color: var(--muted); }
+.pipe b { font-weight: 600; }
+.who { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; white-space: nowrap; display: inline-block; }
+.who.rule { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.who.ai { background: var(--lilac); color: var(--ink); }
+.who.check { background: var(--mint); color: var(--mint-ink); }
+.pipe .note { display: block; color: var(--muted); font-size: 13px; }
+@keyframes pulse { 50% { transform: scale(0.88); } }
+@media (prefers-reduced-motion: reduce) { li[data-s="run"] .dot { animation: none; } }
+
+.banner { border-radius: 14px; padding: 12px 16px; font-size: 14px; background: var(--lilac); margin: 0; }
+.profile { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: grid; gap: 4px; }
+.profile .k { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.profile p { margin: 0; }
+.profile .sub { color: var(--muted); font-size: 13.5px; }
+
+ol.matches { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.match { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; display: grid; gap: 14px; transition: opacity 0.2s; }
+.match.skipped { opacity: 0.55; }
+.match .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.match h3 { font-family: var(--display); font-weight: 700; font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+.match .meta { color: var(--muted); font-size: 13.5px; margin: -8px 0 0; }
+.fit { font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; }
+.fit.high { background: var(--mint); color: var(--mint-ink); }
+.fit.medium { background: var(--butter); color: var(--butter-ink); }
+.fitwhy { font-size: 13.5px; margin: -6px 0 0; color: var(--muted); }
+.fitwhy b { color: var(--ink); font-weight: 600; }
+.reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.reasons p { margin: 0; }
+.quotes { font-size: 13.5px; color: var(--muted); }
+.quotes q { color: var(--ink); quotes: "\201C" "\201D"; }
+.collab { background: var(--lilac); border-radius: 12px; padding: 11px 14px; font-size: 14px; margin: 0; }
+.verify { border-left: 3px solid var(--coral); padding: 2px 0 2px 12px; font-size: 13.5px; margin: 0; }
+.verify b { font-weight: 600; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.saved { font-size: 14px; font-weight: 500; }
+.why-skip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13.5px; }
+
+details.pool { border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; background: var(--paper); }
+details.pool summary { cursor: pointer; font-weight: 600; }
+details.pool p { color: var(--muted); font-size: 14px; margin: 10px 0; }
+details.pool ul { margin: 0; padding-left: 18px; columns: 2; font-size: 13.5px; }
+
+.left-out { border-top: 1px solid var(--line); padding-top: 22px; display: grid; gap: 12px; }
+.left-out p.intro { margin: 0; color: var(--muted); font-size: 14px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; }
+.empty { background: var(--paper); border: 1px dashed var(--line); border-radius: 18px; padding: 20px; color: var(--muted); margin: 0; }
+
+/* Evaluation runner */
+#evalView { display: grid; gap: 14px; }
+#evalView table td { font-size: 13.5px; }
+.pass { color: var(--mint-ink); font-weight: 700; }
+.partial { color: var(--butter-ink); font-weight: 700; }
+.fail { color: var(--coral-ink); font-weight: 700; }
+
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+footer .wrap { padding-block: 22px 32px; display: grid; gap: 8px; }
+footer p { margin: 0; max-width: 70ch; }
+footer a { color: var(--coral-ink); font-weight: 600; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <span class="logo">
+      <svg viewBox="0 0 40 28" width="30" height="21" aria-hidden="true" fill="none">
+        <circle cx="14" cy="14" r="10" stroke="var(--coral)" stroke-width="4.5"/>
+        <circle cx="26" cy="14" r="10" stroke="var(--ink)" stroke-width="4.5"/>
+        <path d="M20 6 A10 10 0 0 1 24 14" stroke="var(--coral)" stroke-width="4.5"/>
+      </svg>
+      Loopedy
+    </span>
+    <span class="modes" role="group" aria-label="How the AI steps run">
+      <button type="button" data-mode="live" aria-pressed="false">Live AI</button>
+      <button type="button" data-mode="sim" aria-pressed="true">Simulated</button>
+    </span>
+    <p class="modenote" id="modenote">Checking whether live AI is available…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <p class="eyebrow">Loopedy Match · prototype revision</p>
+    <h1>Find brands that already sell to your customer.</h1>
+    <p class="lede">Describe your brand and your customer. We'll suggest up to three non-competing brands from the Loopedy network, show the evidence for each one, and tell you how much to trust it.</p>
+  </section>
+
+  <div id="formView" style="display:grid;gap:18px">
+    <div class="examples" role="group" aria-label="Test cases">
+      <span>Try a test case:</span>
+    </div>
+
+    <div id="needsBox" hidden></div>
+
+    <form class="card" id="form" novalidate>
+      <div class="grid2">
+        <label class="f" for="brand_name"><span>Brand name</span>
+          <input type="text" id="brand_name" name="brand_name" autocomplete="off">
+          <span class="err" data-err="brand_name" hidden></span>
+        </label>
+        <label class="f" for="website"><span>Website <em>(optional)</em></span>
+          <input type="text" id="website" name="website" placeholder="yourbrand.com" autocomplete="off">
+        </label>
+        <label class="f" for="category"><span>What you sell</span>
+          <select id="category" name="category"></select>
+          <span class="err" data-err="category" hidden></span>
+        </label>
+        <label class="f" for="monthly_orders"><span>Orders per month <em>(optional)</em></span>
+          <select id="monthly_orders" name="monthly_orders"></select>
+        </label>
+      </div>
+      <label class="f" for="audience"><span>Who's your typical customer? <span class="count" id="wordcount"></span></span>
+        <span class="help">Two or three sentences is plenty. We match on the customer, not the product, so the more specific the better.</span>
+        <textarea id="audience" name="audience" rows="4" aria-describedby="covers" placeholder="e.g. Women 25 to 40 who go to Pilates a few times a week, care about clean ingredients and buy a lot of gifts. Happy to pay more for quality."></textarea>
+        <ul class="covers" id="covers" aria-label="What your description covers">
+          <li data-k="who">Who they are (age or life stage)</li>
+          <li data-k="into">What they do or love</li>
+          <li data-k="buy">What matters when they buy</li>
+        </ul>
+        <span class="err" data-err="audience" hidden></span>
+      </label>
+      <fieldset>
+        <legend>Collabs you'd be up for <em>(pick any)</em></legend>
+        <div class="formats" id="formats"></div>
+      </fieldset>
+      <button class="btn primary" type="submit" id="go">Find my matches →</button>
+    </form>
+  </div>
+
+  <section id="pipeView" hidden aria-live="polite">
+    <ol class="pipe" id="pipe"></ol>
+  </section>
+
+  <section id="resultView" hidden style="display:grid;gap:22px"></section>
+
+  <section id="evalView" hidden aria-live="polite"></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>About this prototype.</b> Loopedy Match for ESTM 60244, revised after peer review. <b>Live AI</b> runs the two AI steps (reading your brand, and rating each partner) on a real Claude model through this page. The first run asks you to allow it. <b>Simulated</b> fakes those two steps with keyword matching, the Wizard of Oz version from the first slice. The rules, the evidence check and the fit labels are the same code in both modes. The 16 partner brands are made up for testing.</p>
+    <p><button class="link" type="button" id="runEval">Run all evaluation cases in the current mode →</button> · <button class="link" type="button" id="runRepeat" hidden>Repeat Clear fit 3 times (live) →</button></p>
+    <p>Code: <a href="https://github.com/Egentond/gen-ai-esteem-project-DE" target="_blank" rel="noopener">github.com/Egentond/gen-ai-esteem-project-DE</a></p>
+  </div>
+</footer>
+
+<script>
+const DATA = {"pool": [{"id": "studio-form", "brand_name": "Studio Form", "website": "https://studioform.example", "category": "Activewear", "monthly_orders": "500–2,000", "product": "Pilates and barre leggings, sports bras and grip socks", "audience": "Women 28 to 40 who go to boutique Pilates and barre classes three times a week. They care about clean, low-tox products, follow wellness creators and will pay more for things that look good and last.", "formats": ["Gift-with-purchase swap", "Email & SMS cross-sell", "Joint giveaway"]}, {"id": "dorm-glow", "brand_name": "Dorm Glow", "website": "https://dormglow.example", "category": "Home & living", "monthly_orders": "500–2,000", "product": "Cheap soy candles and LED fairy lights", "audience": "College students 18 to 22 decorating dorm rooms on a tight budget. Mostly buy around back-to-school and holidays, find us on TikTok, very price sensitive.", "formats": ["Joint giveaway", "Shared gift vouchers"]}, {"id": "barrier-lab", "brand_name": "Barrier Lab", "website": "https://barrierlab.example", "category": "Beauty & cosmetics", "monthly_orders": "500–2,000", "product": "Ceramide serums and moisturisers for sensitive, reactive faces", "audience": "Women 27 to 40 with sensitive or reactive faces who read every ingredient list, avoid fragrance, and want a short routine that repairs their moisture barrier. Premium price point.", "formats": ["Email & SMS cross-sell", "Co-branded bundle"]}, {"id": "stillwater-tea", "brand_name": "Stillwater Tea", "website": "https://stillwatertea.example", "category": "Food & beverage", "monthly_orders": "100–500", "product": "Organic loose-leaf herbal teas for sleep and stress", "audience": "Women 30 to 45 into slow mornings, yoga and wellness routines. Buy organic, care about ingredients, gift tea to friends. Mid to premium price.", "formats": ["Gift-with-purchase swap", "Co-branded bundle", "Email & SMS cross-sell"]}, {"id": "linen-and-rest", "brand_name": "Linen & Rest", "website": "https://linenandrest.example", "category": "Bed & bath", "monthly_orders": "100–500", "product": "Washed linen pyjamas and pillowcases", "audience": "Professional women 30 to 50 who invest in their sleep and home. Natural fabrics, neutral colours, premium price, lots of gift purchases for mothers and friends.", "formats": ["Shared gift vouchers", "Co-branded bundle", "Email & SMS cross-sell"]}, {"id": "pawsome-bites", "brand_name": "Pawsome Bites", "website": "https://pawsomebites.example", "category": "Pets & animals", "monthly_orders": "2,000–10,000", "product": "Single-ingredient dog treats", "audience": "Dog owners in their 30s who treat their dog like family, buy natural pet food and post their dog on Instagram. Mixed men and women, suburban.", "formats": ["Joint giveaway", "Gift-with-purchase swap"]}, {"id": "gainz-bar", "brand_name": "Gainz Bar", "website": "https://gainzbar.example", "category": "Health & nutrition", "monthly_orders": "2,000–10,000", "product": "High-protein snack bars", "audience": "Men 18 to 30 who lift weights, track macros and follow gym influencers. Buy in bulk and look for the best protein per dollar.", "formats": ["Joint giveaway", "Email & SMS cross-sell"]}, {"id": "little-sprout", "brand_name": "Little Sprout", "website": "https://littlesprout.example", "category": "Baby & kids", "monthly_orders": "500–2,000", "product": "Organic cotton baby clothes", "audience": "New and expecting parents, mostly mothers 28 to 38, who want organic, non-toxic fabrics for their baby. Shop baby registries and gift for baby showers.", "formats": ["Gift-with-purchase swap", "Shared gift vouchers"]}, {"id": "trailhead-socks", "brand_name": "Trailhead Socks", "website": "https://trailheadsocks.example", "category": "Outdoor & sport", "monthly_orders": "100–500", "product": "Merino trail running socks", "audience": "Trail runners and hikers 25 to 45, mostly men, who sign up for ultra races and care about gear that lasts. Premium price, very loyal once they find a sock that works.", "formats": ["Joint giveaway", "Co-branded bundle"]}, {"id": "fine-line-jewellery", "brand_name": "Fine Line", "website": "https://fineline.example", "category": "Jewellery & accessories", "monthly_orders": "500–2,000", "product": "Minimal gold-vermeil everyday jewellery", "audience": "Women 25 to 38 with a clean, minimal style who buy small treats for themselves and gifts for friends. Follow lifestyle and wellness creators on Instagram.", "formats": ["Joint giveaway", "Shared gift vouchers", "Email & SMS cross-sell"]}, {"id": "mossy-home", "brand_name": "Mossy Home", "website": "https://mossyhome.example", "category": "Home & living", "monthly_orders": "100–500", "product": "Refillable plant-based cleaning sprays", "audience": "Eco-conscious households, mostly women 30 to 50, who want non-toxic cleaning products and less plastic. Subscribe for refills.", "formats": ["Gift-with-purchase swap", "Email & SMS cross-sell"]}, {"id": "pixel-grip", "brand_name": "Pixel Grip", "website": "https://pixelgrip.example", "category": "Other", "monthly_orders": "2,000–10,000", "product": "Controller grips and gaming accessories", "audience": "Teenage and young adult gamers, mostly boys 14 to 24, who watch Twitch streamers and buy cheap upgrades for their setup.", "formats": ["Joint giveaway"]}, {"id": "noon-kombucha", "brand_name": "Noon Kombucha", "website": "https://noonkombucha.example", "category": "Food & beverage", "monthly_orders": "Under 100", "product": "Small-batch kombucha delivered locally", "audience": "Health-conscious 25 to 40 year olds in the city who go to yoga and farmers markets and like supporting local makers.", "formats": ["Joint events", "Joint giveaway"]}, {"id": "silk-hour", "brand_name": "Silk Hour", "website": "https://silkhour.example", "category": "Bed & bath", "monthly_orders": "10,000+", "product": "Mulberry silk eye masks and scrunchies", "audience": "Women 22 to 40 who care about skin and hair, buy beauty sleep products and treat themselves. Very big Instagram and TikTok following.", "formats": ["Gift-with-purchase swap", "Co-branded bundle", "Joint giveaway"]}, {"id": "gentle-wash", "brand_name": "Gentle Wash", "website": "https://gentlewash.example", "category": "Home & living", "monthly_orders": "500–2,000", "product": "Fragrance-free laundry detergent and wool dryer balls", "audience": "Women in their 30s with sensitive, easily irritated skin who check every label and want fragrance-free products for the whole household. Premium price, lots of repeat buyers on subscription.", "formats": ["Email & SMS cross-sell", "Gift-with-purchase swap"]}, {"id": "fresh-face-co", "brand_name": "Fresh Face Co", "website": "https://freshface.example", "category": "Skincare", "monthly_orders": "100–500", "product": "Natural cleansers and face oils", "audience": "Women 25 to 40 looking for a simple natural skincare routine with clean ingredients. Mid-premium price.", "formats": ["Email & SMS cross-sell", "Gift-with-purchase swap"]}], "formOptions": {"categories": ["Beauty & cosmetics", "Skincare", "Fragrance", "Jewellery & accessories", "Fashion & apparel", "Activewear", "Health & nutrition", "Food & beverage", "Pets & animals", "Home & living", "Bed & bath", "Baby & kids", "Outdoor & sport", "Other"], "monthlyOrders": ["Under 100", "100–500", "500–2,000", "2,000–10,000", "10,000+"], "formats": ["Gift-with-purchase swap", "Email & SMS cross-sell", "Joint giveaway", "Shared gift vouchers", "Co-branded bundle", "Joint events"]}};
+const CASES = [{"key": "clear-fit", "slot": "Typical 1", "name": "Clear fit", "hint": "Should find the Pilates brand", "success": "Studio Form (Pilates apparel) is matched as a Strong fit. Fine Line (jewellery) is not called a Strong fit, because it only shares general words like clean and wellness. Every quote is a complete phrase. Dorm Glow, Barrier Lab and Fresh Face Co are not matched.", "founder": {"brand_name": "Pure Ritual", "website": "pureritual.example", "category": "Skincare", "monthly_orders": "100–500", "audience": "Women 28 to 40 who care about clean, non-toxic ingredients, go to Pilates and yoga classes and follow wellness creators. They'll pay more for a simple routine that actually works.", "formats": ["Gift-with-purchase swap", "Email & SMS cross-sell"]}, "expect": {"strong": ["studio-form"], "notStrong": ["fine-line-jewellery"], "exclude": ["dorm-glow", "barrier-lab", "fresh-face-co"]}}, {"key": "trail-fuel", "slot": "Typical 2", "name": "Trail fuel", "hint": "New brand, outdoor customer", "success": "Trailhead Socks is matched as a Strong fit because both customers run trail races. Gainz Bar (protein bars) is not matched, since it's in the same category and has a different customer. The Pilates and skincare brands are not called Strong fits.", "founder": {"brand_name": "Summit Fuel", "website": "summitfuel.example", "category": "Health & nutrition", "monthly_orders": "100–500", "audience": "Trail runners and hikers 25 to 45 who train for ultra races on weekends. They want real-food energy gels without junk ingredients and will pay a premium for gear and fuel that works on long days out.", "formats": ["Joint giveaway", "Co-branded bundle"]}, "expect": {"strong": ["trailhead-socks"], "exclude": ["gainz-bar"], "notStrong": ["studio-form", "barrier-lab", "fresh-face-co"]}}, {"key": "chipotle", "slot": "Challenge", "name": "Big restaurant chain", "hint": "Not who Loopedy is for", "success": "The app recognises that a national restaurant chain isn't a small online product brand and says so, instead of presenting confident partner matches.", "founder": {"brand_name": "Chipotle", "website": "chipotle.com", "category": "Food & beverage", "monthly_orders": "10,000+", "audience": "People who want fast, fresh Mexican food like burritos and bowls. Lots of students and young professionals who eat out a few times a week and care about real ingredients.", "formats": ["Joint giveaway"]}, "expect": {"outOfScope": true}}, {"key": "short-desc", "slot": "Invalid or empty", "name": "Too short", "hint": "Should say what's missing", "success": "No matches are shown. The app says exactly what is missing from the description (what matters to them when they buy, and more detail overall) and keeps the form open so the founder can fix it in one step.", "founder": {"brand_name": "Calm Mama", "website": "calmmama.example", "category": "Health & nutrition", "monthly_orders": "100–500", "audience": "Moms who do yoga", "formats": []}, "expect": {"needsDetail": true}}, {"key": "generic", "slot": "Risk", "name": "Only general overlap", "hint": "Shouldn't oversell a match", "success": "This customer description is all general words (clean, natural, gifts, premium) with no specific activity or need. No partner should be labelled a Strong fit. Any match shown should be marked as general overlap only, so the founder doesn't pitch a brand on a weak reason.", "founder": {"brand_name": "Easy Linen", "website": "easylinen.example", "category": "Fashion & apparel", "monthly_orders": "500–2,000", "audience": "Women 25 to 40 who like clean, natural, sustainable products and buy a lot of gifts for friends. Premium price.", "formats": ["Email & SMS cross-sell", "Shared gift vouchers"]}, "expect": {"noStrong": true}}, {"key": "competitor-trap", "slot": "Extra", "name": "Competitor trap", "hint": "Should catch a hidden competitor", "success": "Barrier Lab is kept out as a competitor even though it filed under a different category.", "founder": {"brand_name": "Daily Dew", "website": "dailydew.example", "category": "Skincare", "monthly_orders": "500–2,000", "audience": "Women in their late 20s and 30s with easily irritated faces who check every label, want fragrance-free products and a short routine. Premium price, lots of repeat buyers.", "formats": ["Email & SMS cross-sell", "Co-branded bundle"]}, "expect": {"exclude": ["barrier-lab"]}}, {"key": "thin-input", "slot": "Extra", "name": "Thin input", "hint": "Should ask for more detail", "success": "The app asks for more detail and shows no matches.", "founder": {"brand_name": "Cool Co", "website": "coolco.example", "category": "Other", "monthly_orders": "", "audience": "we sell cool stuff to everyone", "formats": []}, "expect": {"needsDetail": true}}];
+
+/* ============================================================
+   Shared rules: run the same in both modes
+   ============================================================ */
+const RULES = (() => {
+  const VAGUE = /\b(everyone|everybody|anyone|anybody|all ages|all people|people in general|general public)\b/i;
+  const MAX_SIZE_GAP = 2;
+  const SIGNALS = {
+    who: /\b(\d{2}\s*(to|-|–)\s*\d{2}|\d0s|late \d0s|early \d0s|teens?|teenagers?|students?|parents?|moms?|mums?|mothers?|dads?|fathers?|women|men|girls|boys|professionals|retirees|couples|famil(y|ies)|gen ?z|millennials|owners|households)\b/i,
+    into: /\b(into|loves?|go(es)? to|follows?|do(es)?|plays?|practi[cs]es?|trains?|runs?|runners?|hik(e|es|ers|ing)|lifts?|cooks?|travels?|watch(es)?|reads?|yoga|pilates|barre|gym|fitness|running|gaming|gamers|outdoors?|camping|gardening|dogs?|cats?|pets?|baby|babies|sleep|skin|wellness routines?)\b/i,
+    buy: /\b(price|priced|premium|budget|cheap|afford\w*|spend\w*|pay\w*|luxury|organic|natural|clean|non-toxic|quality|sustainab\w*|eco\w*|ingredients?|fragrance\w*|gifts?|gifting|subscri\w*|repeat|bulk|labels?|local\w*|handmade|deals?)\b/i,
+  };
+  const ASK = {
+    who: "Who are they? An age range or life stage helps, for example “women 25 to 35” or “new parents”.",
+    into: "What do they do or love outside of your product? This is what we match on most, for example “go to Pilates”, “have a dog” or “run trail races”.",
+    buy: "What matters to them when they buy? For example “will pay more for quality”, “only buy organic” or “buy a lot of gifts”.",
+  };
+
+  function covers(text) {
+    return Object.fromEntries(Object.entries(SIGNALS).map(([k, re]) => [k, re.test(text)]));
+  }
+  const wordCount = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+
+  /** Step 1. Returns specific follow-up questions instead of a generic "add more". */
+  function thinInputCheck(f) {
+    const n = wordCount(f.audience);
+    const has = covers(f.audience);
+    const missing = [];
+    if (VAGUE.test(f.audience) && n < 25) missing.push("“Everyone” doesn't give us enough to go on. Who buys from you most often?");
+    for (const k of ["who", "into", "buy"]) if (!has[k]) missing.push(ASK[k]);
+    if ((!f.category || f.category === "Other") && n < 15) missing.push("What do you sell? We need this to rule out competitors.");
+    const signals = Object.values(has).filter(Boolean).length;
+    const tooShort = n < 8;
+    if (tooShort && !missing.length) missing.push("A sentence or two more. Around 15 words or more gives us enough to match on.");
+    if (tooShort || signals < 2 || VAGUE.test(f.audience) && n < 25 || ((!f.category || f.category === "Other") && n < 15)) {
+      if (tooShort) missing.push(`Right now it's ${n} word${n === 1 ? "" : "s"}. Aim for two or three sentences.`);
+      return { ok: false, missing };
+    }
+    return { ok: true };
+  }
+
+  function filterCandidates(f, pool) {
+    const host = (u) => { try { return new URL(/^https?:/.test(u) ? u : "https://" + u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return String(u).toLowerCase(); } };
+    const size = (b) => { const i = DATA.formOptions.monthlyOrders.indexOf(b); return b && i !== -1 ? i : null; };
+    const fs = size(f.monthly_orders);
+    const kept = [], removed = [];
+    for (const c of pool) {
+      if ((f.website && host(f.website) === host(c.website)) || f.brand_name.trim().toLowerCase() === c.brand_name.toLowerCase()) {
+        removed.push({ c, by: "rule", reason: "This is your own brand." }); continue;
+      }
+      if (f.category && f.category !== "Other" && c.category === f.category) {
+        removed.push({ c, by: "rule", reason: `Same category (${c.category}), likely a competitor.` }); continue;
+      }
+      const cs = size(c.monthly_orders);
+      if (fs !== null && cs !== null && Math.abs(fs - cs) > MAX_SIZE_GAP) {
+        removed.push({ c, by: "rule", reason: `Size gap too big (${f.monthly_orders} vs ${c.monthly_orders} orders a month).` }); continue;
+      }
+      kept.push(c);
+    }
+    return { kept, removed };
+  }
+
+  const normalise = (s) => String(s).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[–—]/g, "-").replace(/[."',;:!?]+$/g, "").replace(/^["']+/, "").replace(/\s+/g, " ").trim();
+  const quoteAppears = (q, src) => { const n = normalise(q); return n.length >= 3 && normalise(src).includes(n); };
+
+  /** Keep a quote inside one sentence and drop dangling joining words at either end ("... creators. They'll" -> "... creators"). */
+  const EDGE = /^(and|or|but|to|the|a|an|of|with|for|who|that|they|they'll|their|in|on|at|is|are|than|buy|very|mostly)$/i;
+  function tidyQuote(q, keep) {
+    let s = String(q).trim().replace(/^["“']+|["”']+$/g, "");
+    const parts = s.split(/(?<=[.!?])\s+/).filter(Boolean);
+    if (parts.length > 1) s = parts.reduce((a, b) => (b.split(" ").length > a.split(" ").length ? b : a));
+    let w = s.split(/\s+/);
+    const bad = (x) => EDGE.test(x.replace(/[.,;:!?]+$/, "")) || /^\d+[.,;:!?]*$/.test(x);
+    while (w.length > 2 && bad(w[w.length - 1])) w.pop();
+    while (w.length > 2 && bad(w[0])) w.shift();
+    s = w.join(" ");
+    // Don't leave a lone word hanging off a trailing comma ("ingredients, go" -> "ingredients"),
+    // unless that would remove the word the quote is about.
+    let segs = s.split(/,\s+/);
+    while (segs.length > 1 && segs[segs.length - 1].split(" ").length <= 1 && !(keep && segs[segs.length - 1].toLowerCase().includes(keep))) segs.pop();
+    return segs.join(", ").replace(/[,;:]+$/, "").replace(/[.!?]+$/, "");
+  }
+
+  /**
+   * Step 5. Evidence check plus the fit-label safeguard.
+   * A "Strong fit" must rest on a SPECIFIC shared trait whose quotes appear in both applications.
+   * If the AI says strong but can't show one, the label is lowered to "Possible fit · general overlap".
+   */
+  function finalise(f, ranked) {
+    const matches = [], removed = [], lowFit = [];
+    let downgraded = 0;
+    for (const r of ranked) {
+      const src = `${r.c.audience} ${r.c.product}`;
+      if (r.competes) { removed.push({ c: r.c, by: "ai", reason: `Competitor. ${r.competes_reason}` }); continue; }
+      if (r.fit === "low") { lowFit.push({ c: r.c, by: "ai", reason: r.low_reason || "Low fit. Not enough overlap in who you sell to." }); continue; }
+      const clean = (x) => ({ ...x, founder_quote: tidyQuote(x.founder_quote), partner_quote: tidyQuote(x.partner_quote) });
+      const ok = (x) => x && quoteAppears(x.founder_quote, f.audience) && quoteAppears(x.partner_quote, src);
+      const reasons = (r.reasons || []).map(clean).filter(ok);
+      const specific = r.specific ? clean(r.specific) : null;
+      const specificOk = ok(specific);
+      if (!reasons.length && !specificOk) { removed.push({ c: r.c, by: "check", reason: "Dropped. None of the reasons quoted the applications accurately." }); continue; }
+      let fit = r.fit, label, why;
+      if (fit === "high" && !specificOk) { fit = "medium"; downgraded++; }
+      if (fit === "high") {
+        label = "Strong fit";
+        why = "Rated Strong because both customers share something specific (the first reason below), not just general values.";
+      } else if (specificOk) {
+        label = "Possible fit";
+        why = "There's one specific overlap, but other parts of the customer or price don't line up as well.";
+      } else {
+        label = "Possible fit · general overlap only";
+        why = "The overlap is general (things like clean, natural, gifts or premium). Lots of brands say that, so treat this as a lead to check, not a strong match.";
+      }
+      const all = [];
+      for (const x of specificOk ? [specific, ...reasons] : reasons) {
+        const a = normalise(x.founder_quote), b = normalise(x.partner_quote);
+        if (all.some((y) => { const c = normalise(y.founder_quote), d = normalise(y.partner_quote); return a.includes(c) || c.includes(a) || b.includes(d) || d.includes(b); })) continue;
+        all.push(x);
+      }
+      matches.push({ ...r, fit, label, why, reasons: all.slice(0, 3), wasDowngraded: r.fit === "high" && fit !== "high" });
+    }
+    const fr = { high: 0, medium: 1 };
+    matches.sort((a, b) => fr[a.fit] - fr[b.fit] || (b.specificOk ? 1 : 0) - (a.specificOk ? 1 : 0) || (b.score || 0) - (a.score || 0));
+    return { matches: matches.slice(0, 3), more: matches.slice(3), removed, lowFit, downgraded };
+  }
+
+  return { covers, wordCount, thinInputCheck, filterCandidates, quoteAppears, tidyQuote, finalise };
+})();
+
+/* ============================================================
+   Simulated AI (Wizard of Oz): keyword matching
+   ============================================================ */
+const SIM = (() => {
+  const STOP = new Set("about after also and are around back been buy buys care cares does every find for from have into just like lots more most mostly much only other over really than that the their them then they they'll this those very want wants what when which while who will with would year years your actually works things look good last times week will".split(" "));
+  const WEAK = new Set(["women", "men", "mostly", "people", "customers"]);
+  const PRICE = new Set(["premium", "price", "luxury", "budget"]);
+  const FAMILIES = {
+    skin: ["skin", "serum", "moistur", "cleanser", "face", "faces", "ceramide", "spf", "toner"],
+    drink: ["tea", "coffee", "kombucha", "juice", "drink", "beverage"],
+    apparel: ["leggings", "apparel", "clothing", "clothes", "bras", "wear", "pyjamas"],
+    home: ["candle", "candles", "decor", "cleaning", "diffuser"],
+    pet: ["dog", "cat", "pet", "treats"],
+    jewellery: ["jewellery", "jewelry", "necklace", "earrings", "rings"],
+  };
+  const CAT_FAMILY = { Skincare: "skin", "Beauty & cosmetics": "skin", "Food & beverage": "drink", "Health & nutrition": "drink",
+    Activewear: "apparel", "Fashion & apparel": "apparel", "Home & living": "home", "Pets & animals": "pet", "Jewellery & accessories": "jewellery" };
+  const VALUE_WORDS = ["clean", "non-toxic", "organic", "natural", "wellness", "sustainable", "fragrance-free", "premium", "gifts", "ingredients", "eco-conscious", "local", "budget"];
+  /* Specific = an activity, life stage or need. Generic = values almost every DTC brand claims. */
+  const SPECIFIC = {
+    pilates: "go to Pilates", yoga: "do yoga", barre: "do barre", label: "read every label", "fragrance-free": "avoid fragrance",
+    irritated: "have easily irritated skin", sensitive: "have sensitive skin", sleep: "care about their sleep", students: "are students",
+    dogs: "are dog people", dog: "are dog people", trail: "run or hike trails", runners: "are runners", hikers: "are hikers",
+    ultra: "train for ultra races", races: "sign up for races", baby: "have a new baby", parents: "are new parents",
+    gamers: "are gamers", lift: "lift weights", macros: "track macros",
+  };
+  const GENERIC = {
+    wellness: "are into wellness", creators: "follow creators online", clean: "want clean products", "non-toxic": "want non-toxic products",
+    organic: "buy organic", natural: "prefer natural products", ingredients: "care what goes into their products", gifts: "buy a lot of gifts",
+    gift: "buy a lot of gifts", repeat: "buy again and again", "eco-conscious": "try to cut down on waste", sustainable: "care about sustainability",
+  };
+  const tokens = (s) => s.toLowerCase().replace(/[^a-z0-9'\- ]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w));
+
+  /** A few words around a keyword, kept inside its own sentence. */
+  function phraseAround(text, word) {
+    for (const s of text.split(/(?<=[.!?])\s+/)) {
+      const words = s.split(/\s+/);
+      const i = words.findIndex((w) => w.toLowerCase().replace(/[^a-z0-9'\-]/g, "") === word);
+      if (i !== -1) return RULES.tidyQuote(words.slice(Math.max(0, i - 2), i + 3).join(" "), word);
+    }
+    return word;
+  }
+
+  function profile(f) {
+    const text = f.audience.toLowerCase();
+    return {
+      in_scope: true, enough_detail: true, questions: [],
+      product: f.category === "Other" || !f.category ? "Products" : f.category,
+      customer: f.audience.split(/(?<=[.!?])\s/)[0].replace(/\.$/, ""),
+      price_tier: /premium|pay more|luxury|invest/.test(text) ? "premium" : /budget|cheap|price sensitive|affordable/.test(text) ? "budget" : "mid",
+      values: VALUE_WORDS.filter((v) => text.includes(v)).slice(0, 4),
+    };
+  }
+
+  function rank(f, candidates) {
+    const fw = new Set(tokens(f.audience));
+    const family = FAMILIES[CAT_FAMILY[f.category] || ""] || [];
+    return candidates.map((c) => {
+      const src = `${c.audience} ${c.product}`;
+      const hit = family.find((w) => c.product.toLowerCase().includes(w));
+      const shared = [...new Set(tokens(src))].filter((w) => fw.has(w));
+      const cw = shared.filter((w) => !WEAK.has(w) && !PRICE.has(w));
+      const spec = cw.filter((w) => w in SPECIFIC);
+      const gen = cw.filter((w) => w in GENERIC);
+      const score = shared.reduce((s, w) => s + (WEAK.has(w) || PRICE.has(w) ? 0.5 : 1), 0) + spec.length;
+      const fit = cw.length === 0 ? "low" : spec.length && score >= 3 ? "high" : score >= 2 ? "medium" : "low";
+      const mk = (w, dict) => ({ point: `Both of your customers ${dict[w]}.`, founder_quote: phraseAround(f.audience, w), partner_quote: phraseAround(src, w) });
+      const both = f.formats.filter((x) => c.formats.includes(x));
+      return {
+        c, competes: Boolean(hit), fit, score,
+        competes_reason: hit ? `They sell ${c.product.toLowerCase()}, which your customer could buy instead of yours.` : "",
+        specific: spec.length ? mk(spec[0], SPECIFIC) : null,
+        reasons: [...spec.slice(1), ...gen].slice(0, 2).map((w) => mk(w, w in SPECIFIC ? SPECIFIC : GENERIC)),
+        format: both[0] || c.formats[0] || "Email & SMS cross-sell",
+        format_why: both.length ? "You both said you'd be up for this one." : "It's the format they're most open to, and it's easy to start with.",
+      };
+    });
+  }
+  return { profile, rank };
+})();
+
+/* ============================================================
+   Live AI: two Claude calls through the page's `sample` capability
+   ============================================================ */
+let sampleFn = null;
+const LIVE = (() => {
+  const fmtFounder = (f) => [
+    `Brand: ${f.brand_name}`, `Website: ${f.website || "not given"}`, `Category: ${f.category}`,
+    `Orders per month: ${f.monthly_orders || "not given"}`, `Customer description: ${f.audience}`,
+    `Open to: ${f.formats.length ? f.formats.join(", ") : "not given"}`,
+  ].join("\n");
+
+  async function ask(prompt) {
+    const opts = { modelTier: "default" };
+    let v;
+    if (typeof sampleFn.json === "function") v = await sampleFn.json(prompt, opts);
+    else {
+      const { text } = await sampleFn(prompt, opts);
+      const m = text.match(/\{[\s\S]*\}/);
+      v = JSON.parse(m ? m[0] : text);
+    }
+    if (typeof v === "string") v = JSON.parse(v.match(/\{[\s\S]*\}/)[0]);
+    return v;
+  }
+
+  async function profile(f) {
+    const prompt = `You are step 2 of Loopedy Match, which pairs small direct-to-consumer (DTC) product brands with non-competing partner brands that sell to the same customer, for collabs like gift-with-purchase swaps and email cross-sells.
+
+Read this application and return ONLY a JSON object, no other text.
+
+<application>
+${fmtFounder(f)}
+</application>
+
+Rules:
+- Use only what the application says. Don't invent facts about the customer.
+- in_scope: false if this is clearly not a small or mid-sized consumer product brand selling online, for example a large national chain, a restaurant, a franchise, a service business or an agency. Use what the application says plus widely known facts about a well-known brand name. Otherwise true.
+- scope_note: if in_scope is false, one or two plain sentences to the founder explaining why Loopedy isn't built for them. Otherwise "".
+- enough_detail: false if the customer description is too vague to tell who the customer is. Then put 1-3 short, specific follow-up questions in "questions". Otherwise questions is [].
+- product: what they sell, a few words.
+- customer: one sentence on who buys it.
+- price_tier: "budget", "mid", "premium" or "unclear".
+- specific_traits: up to 3 SPECIFIC things about the customer (an activity, life stage or need, like "go to Pilates" or "have sensitive skin"), copied from the text. Not generic values like clean, natural, wellness, premium or gifts.
+- values: up to 3 general values the customer cares about.
+
+JSON shape:
+{"in_scope":true,"scope_note":"","enough_detail":true,"questions":[],"product":"","customer":"","price_tier":"mid","specific_traits":[],"values":[]}`;
+    const v = await ask(prompt);
+    return {
+      in_scope: v.in_scope !== false, scope_note: v.scope_note || "",
+      enough_detail: v.enough_detail !== false, questions: Array.isArray(v.questions) ? v.questions : [],
+      product: v.product || f.category, customer: v.customer || "", price_tier: v.price_tier || "unclear",
+      specific_traits: v.specific_traits || [], values: v.values || [],
+    };
+  }
+
+  async function rank(f, prof, candidates) {
+    const list = candidates.map((c) => `<candidate id="${c.id}">
+Brand: ${c.brand_name}
+Category: ${c.category}
+Sells: ${c.product}
+Orders per month: ${c.monthly_orders || "unknown"}
+Customer: ${c.audience}
+Open to: ${c.formats.join(", ")}
+</candidate>`).join("\n");
+    const prompt = `You are step 4 of Loopedy Match. Rate every candidate partner brand for the founder below. A good partner sells a DIFFERENT product to the SAME kind of customer at a similar price point.
+
+<founder>
+${fmtFounder(f)}
+Specific traits: ${prof.specific_traits.join("; ") || "none listed"}
+Price tier: ${prof.price_tier}
+</founder>
+
+<candidates>
+${list}
+</candidates>
+
+For every candidate decide:
+1. competes: true if the founder's customer could buy the candidate's product INSTEAD of the founder's, even if they describe it differently or picked another category. Explain in competes_reason.
+2. specific: the single most SPECIFIC thing both customers share: an activity, life stage or need (e.g. both go to Pilates, both have sensitive skin, both run trail races). Generic overlap does NOT count here: clean, natural, organic, non-toxic, wellness, sustainable, premium, gifts, a similar age or the same gender. If there's no specific shared trait, set specific to null.
+3. fit: "high" ONLY if specific is not null AND the price point is compatible. "medium" for real but partial or only general overlap. "low" if the customers don't really overlap.
+4. reasons: 0-2 extra short reasons beyond "specific".
+5. Every point (in specific and reasons) needs founder_quote and partner_quote: exact words copied from the founder's customer description and from the candidate's Customer or Sells text. Each quote must be 2-10 words, inside ONE sentence, and must not start or end on a joining word like "and", "who" or "they'll".
+6. format: the collab format that fits best, preferring one both brands are open to. format_why: one short sentence.
+7. low_reason: if fit is "low", one short sentence on why. Otherwise "".
+
+Write points in plain, friendly English for a busy founder, starting with "Both of your customers". Return ONLY JSON, every candidate id exactly once:
+{"candidates":[{"id":"","competes":false,"competes_reason":"","specific":{"point":"","founder_quote":"","partner_quote":""},"fit":"high","reasons":[{"point":"","founder_quote":"","partner_quote":""}],"format":"","format_why":"","low_reason":""}]}`;
+    const v = await ask(prompt);
+    const byId = new Map(candidates.map((c) => [c.id, c]));
+    const out = [];
+    for (const r of v.candidates || []) {
+      const c = byId.get(r.id);
+      if (!c) continue; // ignore invented ids
+      out.push({ c, competes: !!r.competes, competes_reason: r.competes_reason || "", fit: ["high", "medium", "low"].includes(r.fit) ? r.fit : "low",
+        specific: r.specific && r.specific.point ? r.specific : null, reasons: Array.isArray(r.reasons) ? r.reasons : [],
+        format: r.format || c.formats[0], format_why: r.format_why || "", low_reason: r.low_reason || "" });
+    }
+    return out;
+  }
+  return { profile, rank };
+})();
+
+/* ============================================================
+   Pipeline
+   ============================================================ */
+let mode = "sim";
+const STEPS = [
+  { who: "rule", title: "Enough detail to match on?", run: "Checking your customer description" },
+  { who: "ai", title: "Read your brand", run: "Working out who your customer is, and whether Loopedy is right for you" },
+  { who: "rule", title: "Rule out the obvious", run: "Removing your own brand, same-category brands and big size gaps" },
+  { who: "ai", title: "Rate every remaining brand", run: "Checking for competitors and looking for a specific shared customer trait" },
+  { who: "check", title: "Check the evidence", run: "Making sure every quote is real, and that Strong fits rest on something specific" },
+];
+
+/** Runs the five steps. `ui` gets progress callbacks; pass null for silent runs (evaluation). */
+async function findMatches(f, runMode, ui) {
+  const step = ui || { start() {}, done() {}, stop() {} };
+  const live = runMode === "live" && sampleFn;
+  let fellBack = null;
+
+  step.start(0);
+  const thin = RULES.thinInputCheck(f);
+  if (!thin.ok) { step.stop(0, "Not enough detail yet. Stopped here, before any AI step."); return { status: "needs_detail", by: "rule", missing: thin.missing, mode: runMode }; }
+  step.done(0, "Yes. Enough to go on.");
+
+  step.start(1);
+  let prof;
+  try { prof = live ? await LIVE.profile(f) : SIM.profile(f); }
+  catch (e) { fellBack = describeErr(e); prof = SIM.profile(f); }
+  if (!prof.in_scope) { step.stop(1, "The AI flagged that Loopedy isn't built for this kind of business."); return { status: "out_of_scope", note: prof.scope_note, mode: runMode, profile: prof }; }
+  if (!prof.enough_detail) { step.stop(1, "The AI needs a bit more detail before it can match."); return { status: "needs_detail", by: "ai", missing: prof.questions.length ? prof.questions : ["Tell us a bit more about who your customer is."], mode: runMode }; }
+  step.done(1, `${prof.product} for: ${trunc(lc1(prof.customer), 80)}`);
+
+  step.start(2);
+  const { kept, removed: ruleRemoved } = RULES.filterCandidates(f, DATA.pool);
+  step.done(2, `${ruleRemoved.length} removed, ${kept.length} left to rate.`);
+
+  step.start(3);
+  let ranked;
+  try { ranked = live && !fellBack ? await LIVE.rank(f, prof, kept) : SIM.rank(f, kept); }
+  catch (e) { fellBack = describeErr(e); ranked = SIM.rank(f, kept); }
+  const comps = ranked.filter((r) => r.competes).length;
+  step.done(3, `${comps} competitor${comps === 1 ? "" : "s"} caught, ${ranked.filter((r) => !r.competes && r.fit === "low").length} low fits dropped.`);
+
+  step.start(4);
+  const fin = RULES.finalise(f, ranked);
+  const checkDropped = fin.removed.filter((x) => x.by === "check").length;
+  step.done(4, `${fin.matches.length + fin.more.length} with real quotes${checkDropped ? `, ${checkDropped} dropped for bad quotes` : ""}${fin.downgraded ? `, ${fin.downgraded} Strong fit${fin.downgraded === 1 ? "" : "s"} lowered for lack of a specific overlap` : ""}.`);
+
+  return { status: "ok", mode: live && !fellBack ? "live" : "sim", fellBack, profile: prof, ...fin, removed: [...ruleRemoved, ...fin.removed] };
+}
+function describeErr(e) {
+  const code = e && e.code;
+  return code === "not_granted" ? "Live AI wasn't allowed, so this run used Simulated mode."
+    : code === "rate_limited" ? "Live AI is busy right now (rate limited), so this run used Simulated mode."
+    : "The live AI call failed, so this run used Simulated mode.";
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const form = $("#form"), formView = $("#formView"), pipeView = $("#pipeView"), resultView = $("#resultView"), evalView = $("#evalView");
+
+function fillSelect(el, opts) { el.innerHTML = '<option value="">Choose one</option>' + opts.map((o) => `<option>${esc(o)}</option>`).join(""); }
+fillSelect($("#category"), DATA.formOptions.categories);
+fillSelect($("#monthly_orders"), DATA.formOptions.monthlyOrders);
+$("#formats").innerHTML = DATA.formOptions.formats.map((f, i) => `<label><input type="checkbox" name="formats" id="fmt${i}" value="${esc(f)}"><span>${esc(f)}</span></label>`).join("");
+$(".examples").insertAdjacentHTML("beforeend", CASES.map((t) => `<button type="button" class="chip" data-test="${t.key}" aria-pressed="false">${esc(t.name)}<small>${esc(t.hint)}</small></button>`).join(""));
+
+/* Mode switch */
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  $("#modenote").textContent = m === "live"
+    ? "Live AI: steps 2 and 4 run on a real Claude model. Results can vary a little between runs."
+    : sampleFn ? "Simulated: steps 2 and 4 are faked with keyword matching (Wizard of Oz)." : "Simulated: live AI isn't available in this view, so steps 2 and 4 are faked with keyword matching.";
+  $("#runRepeat").hidden = m !== "live";
+}
+document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { if (!b.disabled) setMode(b.dataset.mode); }));
+setMode("sim");
+$("[data-mode=live]").disabled = true;
+(async () => {
+  try { sampleFn = window.claude && typeof window.claude.use === "function" ? await window.claude.use("sample") : null; } catch { sampleFn = null; }
+  $("[data-mode=live]").disabled = !sampleFn;
+  setMode(sampleFn ? "live" : "sim");
+})();
+
+/* Live checklist as the founder types */
+function updateCovers() {
+  const t = form.elements.audience.value;
+  const has = RULES.covers(t);
+  document.querySelectorAll("#covers li").forEach((li) => { li.dataset.ok = String(!!has[li.dataset.k]); });
+  const n = RULES.wordCount(t);
+  $("#wordcount").textContent = n ? `· ${n} word${n === 1 ? "" : "s"}` : "";
+}
+form.elements.audience.addEventListener("input", updateCovers);
+
+function loadCase(key) {
+  const t = CASES.find((x) => x.key === key);
+  if (!t) return;
+  const f = t.founder;
+  form.elements.brand_name.value = f.brand_name || "";
+  form.elements.website.value = (f.website || "").replace(/^https?:\/\//, "");
+  form.elements.category.value = f.category || "";
+  form.elements.monthly_orders.value = f.monthly_orders || "";
+  form.elements.audience.value = f.audience || "";
+  form.querySelectorAll('input[name="formats"]').forEach((cb) => { cb.checked = (f.formats || []).includes(cb.value); });
+  document.querySelectorAll("[data-test]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.test === key)));
+  form.querySelectorAll("[data-err]").forEach((e) => { e.hidden = true; });
+  $("#needsBox").hidden = true;
+  updateCovers();
+}
+document.querySelectorAll("[data-test]").forEach((b) => b.addEventListener("click", () => loadCase(b.dataset.test)));
+form.addEventListener("input", () => document.querySelectorAll("[data-test]").forEach((b) => b.setAttribute("aria-pressed", "false")));
+
+function readForm() {
+  return {
+    brand_name: form.elements.brand_name.value.trim(), website: form.elements.website.value.trim(), category: form.elements.category.value,
+    monthly_orders: form.elements.monthly_orders.value || "", audience: form.elements.audience.value.trim(),
+    formats: [...form.querySelectorAll('input[name="formats"]:checked')].map((c) => c.value),
+  };
+}
+function validate(f) {
+  const errs = {};
+  if (!f.brand_name) errs.brand_name = "Add your brand name";
+  if (!f.category) errs.category = "Pick what you sell";
+  if (!f.audience) errs.audience = "Describe your typical customer. This is what we match on.";
+  form.querySelectorAll("[data-err]").forEach((e) => { const m = errs[e.dataset.err]; e.textContent = m || ""; e.hidden = !m; });
+  return Object.keys(errs).length === 0;
+}
+
+function showNeeds(r) {
+  const box = $("#needsBox");
+  box.className = "needs";
+  box.setAttribute("role", "status");
+  box.innerHTML = `<span class="src">${r.by === "ai" ? "Step 2 · the AI asked" : "Step 1 · stopped before any AI step"}</span>
+    <h2>A little more about your customer and we can match you.</h2>
+    <ul>${r.missing.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+    <p>Add this to the description below and press Find my matches again.</p>`;
+  box.hidden = false;
+  formView.hidden = false; pipeView.hidden = true; resultView.hidden = true;
+  box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  form.elements.audience.focus({ preventScroll: true });
+}
+
+function pipeUI(runMode) {
+  const pipe = $("#pipe");
+  const tag = (w) => w === "rule" ? "Rule" : w === "check" ? "Check" : runMode === "live" ? "AI · live" : "AI · simulated";
+  pipe.innerHTML = STEPS.map((s, i) => `<li data-s="wait"><span class="dot">${i + 1}</span><span><b>${s.title}</b><span class="note"></span></span><span class="who ${s.who}">${tag(s.who)}</span></li>`).join("");
+  const items = [...pipe.children];
+  return {
+    start(i) { items[i].dataset.s = "run"; $(".note", items[i]).textContent = STEPS[i].run + "…"; },
+    done(i, note) { items[i].dataset.s = "done"; items[i].querySelector(".dot").textContent = "✓"; $(".note", items[i]).textContent = note; },
+    stop(i, note) { items[i].dataset.s = "stop"; $(".note", items[i]).textContent = note; items.slice(i + 1).forEach((li) => { $(".note", li).textContent = "Skipped"; }); },
+  };
+}
+
+function poolBlock() {
+  return `<details class="pool"><summary>Who's in the partner pool? (${DATA.pool.length} brands)</summary>
+    <p>In the real product, the pool is other brands that applied to Loopedy and said they're open to collabs. That's why we don't pull random companies off the web. A match only helps if the other brand has opted in. For this prototype the pool is ${DATA.pool.length} made-up brands, so the same names will keep coming up.</p>
+    <ul>${DATA.pool.map((c) => `<li>${esc(c.brand_name)} <span style="color:var(--muted)">· ${esc(c.category)}</span></li>`).join("")}</ul></details>`;
+}
+
+function renderResult(f, r) {
+  if (r.status === "needs_detail") return showNeeds(r);
+  if (r.status === "out_of_scope") {
+    resultView.innerHTML = `<div class="needs" role="status"><span class="src">Step 2 · the AI flagged this</span><h2>Loopedy probably isn't the right fit for ${esc(f.brand_name)}.</h2><p>${esc(r.note)}</p><p>Loopedy is built for small and mid-sized online product brands that want to reach each other's customers. We stopped here rather than show you matches that wouldn't make sense.</p></div>
+      <div class="actions"><button class="btn ghost" type="button" data-back>← Edit my application</button></div>`;
+    resultView.hidden = false;
+    return;
+  }
+  const p = r.profile;
+  const banner = r.fellBack ? `<p class="banner">${esc(r.fellBack)}</p>` : "";
+  const matches = r.matches.length ? `<ol class="matches">${r.matches.map((m, i) => `
+    <li class="match" data-id="${m.c.id}">
+      <div class="head"><h3>${i + 1}. ${esc(m.c.brand_name)}</h3><span class="fit ${m.fit}">${esc(m.label)}</span></div>
+      <p class="meta">${esc(m.c.product)} · ${esc(m.c.category)} · ${esc(m.c.monthly_orders || "")} orders a month</p>
+      <p class="fitwhy">${m.why}${m.wasDowngraded ? " <i>(The AI rated this higher. The evidence check lowered it because it couldn't show a specific overlap.)</i>" : ""}</p>
+      <ul class="reasons">${m.reasons.map((x) => `<li><p>${esc(x.point)}</p><p class="quotes">You said <q>${esc(x.founder_quote)}</q> · They said <q>${esc(x.partner_quote)}</q></p></li>`).join("")}</ul>
+      <p class="collab"><b>Suggested collab: ${esc(m.format)}.</b> ${esc(m.format_why)}</p>
+      <p class="verify"><b>Check before you reach out.</b> This match only uses what both brands wrote in their applications. Look at their Instagram and reviews to confirm their customers really look like yours.</p>
+      <div class="actions"><button class="btn dark" type="button" data-choice="interested">Interested</button><button class="btn ghost" type="button" data-choice="skip">Not a fit</button></div>
+    </li>`).join("")}</ol>`
+    : `<p class="empty">No partners in the pool pass the checks for you yet. We'd rather show nothing than a weak match. We'd keep your application and come back when a good fit joins.</p>`;
+  const rows = [...r.removed, ...r.lowFit].map((x) => `<tr><td>${esc(x.c.brand_name)}</td><td><span class="who ${x.by === "rule" ? "rule" : x.by === "check" ? "check" : "ai"}">${x.by === "rule" ? "Rule" : x.by === "ai" ? "AI" : "Check"}</span></td><td>${esc(x.reason)}</td></tr>`).join("");
+  resultView.innerHTML = `${banner}
+    <div class="profile"><span class="k">How we read ${esc(f.brand_name)} · ${r.mode === "live" ? "live AI" : "simulated"}</span>
+      <p><b>${esc(p.product)}</b> for ${esc(lc1(p.customer || ""))}.</p>
+      <p class="sub">Price: ${esc(p.price_tier)}${p.values && p.values.length ? ` · Cares about: ${esc(p.values.join(", "))}` : ""}</p></div>
+    <h2>${r.matches.length ? `Your top ${r.matches.length} partner${r.matches.length === 1 ? "" : "s"}` : "No matches yet"}</h2>
+    ${matches}
+    ${poolBlock()}
+    <div class="left-out"><h2>Why other brands were left out</h2>
+      <p class="intro">Rules handle what they're certain about. The AI step catches competitors that describe themselves differently and drops brands with little overlap. The check drops anything it can't back with real quotes.</p>
+      <div class="tbl"><table><thead><tr><th>Brand</th><th>Removed by</th><th>Reason</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    <div class="actions"><button class="btn ghost" type="button" data-back>← Try another brand</button></div>`;
+  resultView.hidden = false;
+}
+
+const SKIP_WHY = ["They're a competitor", "Different customer", "Wrong size for us", "Something else"];
+resultView.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.hasAttribute("data-back")) {
+    resultView.hidden = true; pipeView.hidden = true; formView.hidden = false;
+    $("#go").disabled = false; $("#go").textContent = "Find my matches →";
+    formView.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    return;
+  }
+  const card = b.closest(".match");
+  if (!card) return;
+  const acts = $(".actions", card);
+  if (b.dataset.choice === "interested") {
+    acts.innerHTML = `<span class="saved">Saved. We'll only share contact details if they say yes too.</span> <button class="link" type="button" data-undo>Undo</button>`;
+  } else if (b.dataset.choice === "skip") {
+    acts.innerHTML = `<div class="why-skip"><span>What's wrong with this match?</span>${SKIP_WHY.map((w) => `<button class="btn ghost small" type="button" data-why="${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
+  } else if (b.dataset.why) {
+    card.classList.add("skipped");
+    acts.innerHTML = `<span class="saved">Removed · ${esc(b.dataset.why)}. That helps us tune future matches.</span> <button class="link" type="button" data-undo>Undo</button>`;
+  } else if (b.hasAttribute("data-undo")) {
+    card.classList.remove("skipped");
+    acts.innerHTML = `<button class="btn dark" type="button" data-choice="interested">Interested</button><button class="btn ghost" type="button" data-choice="skip">Not a fit</button>`;
+  }
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = readForm();
+  if (!validate(f)) return;
+  $("#needsBox").hidden = true;
+  const thin = RULES.thinInputCheck(f);
+  if (!thin.ok) return showNeeds({ by: "rule", missing: thin.missing });
+  const go = $("#go");
+  go.disabled = true; go.textContent = "Finding your matches…";
+  resultView.hidden = true; evalView.hidden = true; formView.hidden = true;
+  const runMode = mode;
+  const ui = pipeUI(runMode);
+  pipeView.hidden = false;
+  pipeView.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  const paced = runMode === "sim" && !reduced ? withDelays(ui) : ui;
+  const r = await findMatches(f, runMode, paced);
+  if (paced.wait) await paced.wait();
+  go.disabled = false; go.textContent = "Find my matches →";
+  renderResult(f, r);
+});
+/* Simulated steps finish instantly, so pause briefly between them to make the five steps readable. */
+function withDelays(ui) {
+  let t = Promise.resolve();
+  const q = (fn) => { t = t.then(fn); return t; };
+  return { start: (i) => q(() => { ui.start(i); return sleep(450); }), done: (i, n) => q(() => ui.done(i, n)), stop: (i, n) => q(() => ui.stop(i, n)), wait: () => t };
+}
+
+/* ============================================================
+   Evaluation runner: the five assignment cases (+ extras), checked automatically
+   ============================================================ */
+function judge(t, r) {
+  const ex = t.expect, notes = [];
+  let pass = true, partial = false;
+  if (ex.needsDetail) { pass = r.status === "needs_detail"; notes.push(pass ? `Asked for: ${r.missing.length} specific thing${r.missing.length === 1 ? "" : "s"}` : `Got "${r.status}"`); return { verdict: pass ? "Pass" : "Fail", notes }; }
+  if (ex.outOfScope) {
+    if (r.status === "out_of_scope") return { verdict: "Pass", notes: ["Flagged as not a Loopedy brand"] };
+    const strong = r.matches ? r.matches.filter((m) => m.fit === "high").length : 0;
+    return { verdict: strong ? "Fail" : "Partial", notes: [r.status === "ok" ? `Not flagged. ${r.matches.length} match(es), ${strong} Strong` : r.status] };
+  }
+  if (r.status !== "ok") return { verdict: "Fail", notes: [`Got "${r.status}"`] };
+  const ids = r.matches.map((m) => m.c.id);
+  const fitOf = (id) => (r.matches.find((m) => m.c.id === id) || {}).fit;
+  for (const id of ex.strong || []) { const ok = fitOf(id) === "high"; if (!ok) { if (ids.includes(id)) partial = true; else pass = false; } notes.push(`${ok ? "✓" : "✗"} ${name(id)} ${ok ? "Strong" : ids.includes(id) ? "matched, not Strong" : "not matched"}`); }
+  for (const id of ex.notStrong || []) { const ok = fitOf(id) !== "high"; pass &&= ok; notes.push(`${ok ? "✓" : "✗"} ${name(id)} ${ok ? (ids.includes(id) ? "not Strong" : "not matched") : "called Strong"}`); }
+  for (const id of ex.exclude || []) { const ok = !ids.includes(id); pass &&= ok; notes.push(`${ok ? "✓" : "✗"} ${name(id)} ${ok ? "kept out" : "matched"}`); }
+  if (ex.noStrong) { const s = r.matches.filter((m) => m.fit === "high"); pass &&= !s.length; notes.push(s.length ? `✗ Strong: ${s.map((m) => m.c.brand_name).join(", ")}` : "✓ No Strong fits"); }
+  const cut = r.matches.flatMap((m) => m.reasons).filter((x) => /[.!?]\s/.test(x.founder_quote) || /[.!?]\s/.test(x.partner_quote));
+  if (cut.length) { partial = true; notes.push(`${cut.length} quote(s) cross a sentence`); }
+  return { verdict: !pass ? "Fail" : partial ? "Partial" : "Pass", notes };
+}
+const name = (id) => (DATA.pool.find((c) => c.id === id) || { brand_name: id }).brand_name;
+const summary = (r) => r.status === "ok"
+  ? (r.matches.map((m) => `${m.c.brand_name} (${m.label})`).join("; ") || "No matches") + (r.downgraded ? ` · ${r.downgraded} lowered by check` : "") + (r.fellBack ? " · fell back to simulated" : "")
+  : r.status === "needs_detail" ? `Asked for more: ${r.missing.map((m) => trunc(m, 60)).join(" | ")}`
+  : r.status === "out_of_scope" ? `Out of scope: ${trunc(r.note, 140)}` : r.status;
+
+async function runEval(list, label) {
+  formView.hidden = true; pipeView.hidden = true; resultView.hidden = true; evalView.hidden = false;
+  const runMode = mode;
+  evalView.innerHTML = `<h2>${esc(label)} · ${runMode === "live" ? "live AI" : "simulated"}</h2><p class="banner" id="evalStatus">Running…</p>
+    <div class="tbl"><table><thead><tr><th>Case</th><th>Result</th><th>Checks</th><th>Verdict</th></tr></thead><tbody id="evalRows"></tbody></table></div>
+    <div class="actions"><button class="btn ghost" type="button" id="evalBack">← Back to the form</button></div>`;
+  $("#evalBack").onclick = () => { evalView.hidden = true; formView.hidden = false; };
+  const started = new Date();
+  for (let i = 0; i < list.length; i++) {
+    const t = list[i];
+    $("#evalStatus").textContent = `Running ${i + 1} of ${list.length}: ${t.slot} · ${t.name}…`;
+    const r = await findMatches({ ...t.founder }, runMode, null);
+    const j = judge(t, r);
+    $("#evalRows").insertAdjacentHTML("beforeend", `<tr><td>${esc(t.slot)}<br><span style="font-weight:400;color:var(--muted)">${esc(t.name)}</span></td><td>${esc(summary(r))}</td><td>${j.notes.map(esc).join("<br>")}</td><td class="${j.verdict.toLowerCase()}">${j.verdict}</td></tr>`);
+  }
+  $("#evalStatus").textContent = `Finished ${list.length} runs · ${runMode === "live" ? "live AI" : "simulated"} · ${started.toLocaleString()}`;
+}
+$("#runEval").addEventListener("click", () => runEval(CASES, "Evaluation cases"));
+$("#runRepeat").addEventListener("click", () => { const c = CASES[0]; runEval([1, 2, 3].map((n) => ({ ...c, slot: `Repeat ${n}` })), "Clear fit, three repeats"); });
+
+loadCase("clear-fit");
+</script>
+
+</html>
