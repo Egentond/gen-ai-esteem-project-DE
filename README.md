@@ -19,7 +19,7 @@ This is my semester project for ESTM 60244. This README is the guide to the **Pr
 
 ## Demo video
 
-**[Watch the draft demo on Google Drive](ADD-GOOGLE-DRIVE-LINK)** (viewing access for Emelia Hughes and Samuel Huang).
+**[Watch the draft demo on Google Drive](https://drive.google.com/file/d/11QQqoGpVjYGkjcw8WGnTZtnEJw_UWGpf/view?usp=sharing)** (viewing access for Emelia Hughes and Samuel Huang).
 
 ## Milestone documents
 
@@ -60,4 +60,4 @@ The 16 partner brands are made up for testing.
 | Match page in the Next.js app | `src/app/match/`, `src/components/match-client.tsx` |
 | Where Interested and Skip choices are stored (Next.js app) | `supabase/schema.sql` (`match_feedback` table) |
 
-The live prototype is a single HTML page hosted as a Claude artifact, so it runs for anyone with the link. The Next.js app (TypeScript, Tailwind, Zod, Supabase, Anthropic SDK) is the version that will go to real founders. It also holds the Loopedy landing page that collects brand applications.
+The live prototype is a single HTML page hosted as a Claude artifact, so it runs for anyone with the link. The Next.js app (TypeScript, Tailwind, Zod, Supabase, Anthropic SDK) is where the full product would be built. It also holds the Loopedy landing page that collects brand applications.

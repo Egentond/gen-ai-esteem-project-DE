@@ -29,7 +29,7 @@ The prompts the product itself sends to the model are in `prototype/index.html` 
 - **Rejected:** Claude's first README for the slice included full "run it locally" instructions. I cut them because graders should use the live link, not set up Node.
 - **Rejected:** In an earlier AI-use log Claude drafted example prompts as if I'd sent them. I made it log only prompts that really happened, which is the rule I followed here too.
 - **Deferred against a reviewer's suggestion:** I chose not to pull real local companies off the web (reviewer 1), because Loopedy only works if both brands opt in. See `docs/revision.md`.
-- [ADD one thing you changed, cut or disagreed with in this round's code or docs, in your own words.]
+- **Corrected:** Claude suggested matching real brand applications from a Loopedy waitlist as the next step. I pushed back, because the landing page isn't live and the class doesn't expect real customers or traction. I don't need a real waitlist to make the product better. I can grow the partner pool in other ways, like building more sample brands from publicly available information about real DTC brands, so the matching gets tested on a bigger and more realistic set.
 
 ## How I checked the work
 
@@ -37,7 +37,7 @@ The prompts the product itself sends to the model are in `prototype/index.html` 
 - Ran the October version on the same inputs to make sure the before-and-after comparison is real, not remembered.
 - Checked that the demo page and the Next.js code give the same simulated results on every case.
 - Read every quote shown in the results against the brand descriptions, because the whole point of the evidence check is that quotes are real.
-- **Still needs checking:** how stable the live model's ratings are across more than three runs, and whether my "specific vs general" split holds up with real founder applications rather than my 16 sample brands.
+- **Still needs checking:** how stable the live model's ratings are across more than three runs, and whether my "specific vs general" split holds up on a bigger and more varied set of brands than my 16 samples.
 
 ## AI inside the product
 

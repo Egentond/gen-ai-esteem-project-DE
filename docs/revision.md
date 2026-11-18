@@ -61,7 +61,7 @@ Results below are from **Live AI** on November 17 2026, with Simulated results n
 
 **Extra cases.** The competitor trap passed in both modes (Barrier Lab kept out, Gentle Wash a Strong fit on sensitive skin). Thin input passed in both modes.
 
-**Repeated runs.** I ran Clear fit three times in Live AI mode. All three runs gave the same three brands with the same labels: Studio Form (Strong), Stillwater Tea (Strong), Linen & Rest (Possible · general overlap). So the variation doesn't matter at the level a founder sees. Three runs is a small sample, and I haven't compared the wording of the reasons between runs.
+**Repeated runs.** I ran Clear fit three times in Live AI mode. All three runs gave the same three brands with the same labels: Studio Form (Strong), Stillwater Tea (Strong), Linen & Rest (Possible · general overlap). A fourth live run, while I recorded the demo, came out differently. Fine Line was rated a Strong fit, because the model treated "follow wellness creators" as the specific shared trait. The evidence check let it through because the quotes were real. So the results do vary between runs in a way a founder would notice, and the Strong-fit check can be fooled when the model calls a general trait specific. The fix is to give the code its own list of general traits (wellness, creators, clean, natural and so on) that can never count as the specific one, instead of trusting the model's judgment.
 
 **Testing the safeguard directly.** The Strong-fit check never had to fire in the live runs, because the model followed the rule itself. To test the backstop I fed `finalise` a fake model response. It called Fine Line "high" with only a generic reason, and Studio Form "high" with a specific trait backed by an invented quote ("love hot Pilates every morning"). Both were shown as "Possible fit · general overlap only" with a note that the check lowered them.
 
@@ -71,14 +71,14 @@ The "before" results come from the October code, unchanged, run in its Wizard of
 
 | Same input | Before (October) | After (now) | Did it help? |
 | --- | --- | --- | --- |
-| Clear fit, Fine Line | **Strong fit.** Reasons were "want clean products" (quoting jewellery's "a clean, minimal style") and "into wellness", with the quote "and follow wellness creators. They'll". | Live: not matched. Simulated: "Possible fit · general overlap only" with an explanation, and the quote ends at "follow wellness creators". | Yes. This was reviewer 2's exact case. |
+| Clear fit, Fine Line | **Strong fit.** Reasons were "want clean products" (quoting jewellery's "a clean, minimal style") and "into wellness", with the quote "and follow wellness creators. They'll". | Live: not matched in 3 of 4 runs, Strong fit in the 4th (see Repeated runs). Simulated: "Possible fit · general overlap only" with an explanation, and the quote ends at "follow wellness creators". | Mostly. This was reviewer 2's exact case. Simulated mode fixes it every time. Live mode fixes it most of the time but not always. |
 | Risk case, Easy Linen | Fine Line and Fresh Face Co both **Strong fit** on clean, natural and gifts. | No Strong fits in either mode (see the table above). | Yes, with the over-strict live behaviour noted above. |
 | Too short, "Moms who do yoga" | A separate results page with one generic line ("A fuller description of your typical customer…") and a Back button. | Inline on the form: names the missing piece, shows the word count, checklist shows what's covered. | Yes. It's clear what to add without leaving the form. |
 | Chipotle | "No strong partners in the pool yet. We'd keep your application and reach out when a good fit joins." That's misleading, because Loopedy would never fit Chipotle. | Live: explains Loopedy isn't built for national restaurant chains. | Yes in live mode. Simulated still can't tell. |
 
 ### What does the evidence tell me?
 
-The central flow now works and is more honest. Typical brands get sensible partners, every Strong fit points to something specific both customers share, and weak matches are labelled as weak instead of hidden or oversold. The biggest improvement is the live model. It drops matches that only share a word, and it catches cases the rules never could, like Chipotle. What's still unreliable is the boundary between "too vague" and "general but real". The live model blocked the risk case completely, which is safe but could frustrate a real founder. The fit rules also depend on my own split between specific and general traits, which I haven't tested on real applications. These results support the core claim on sample data, that the AI step finds non-competing partners with the same customer and is clearer about how strong each match is. Five cases on 16 made-up brands is early evidence, not proof. Next I'd test with real applications from the Loopedy waitlist and ask a couple of founders whether they'd actually reach out to the matches they get.
+The central flow now works and is more honest. Typical brands get sensible partners, every Strong fit points to something specific both customers share, and weak matches are labelled as weak instead of hidden or oversold. The biggest improvement is the live model. It drops matches that only share a word, and it catches cases the rules never could, like Chipotle. What's still unreliable is the boundary between "too vague" and "general but real". The live model blocked the risk case completely, which is safe but could frustrate a real founder. The fit rules also depend on my own split between specific and general traits, which I haven't tested on real applications. These results support the core claim on sample data, that the AI step finds non-competing partners with the same customer and is clearer about how strong each match is. Five cases on 16 made-up brands is early evidence, not proof. Next I'd test with a bigger and more varied sample pool, including brands that sit on the edge between specific and general, and put the demo in front of a few classmates acting as founders to see whether they'd trust the matches enough to reach out.
 
 ## Risk response
 
@@ -95,14 +95,14 @@ The central flow now works and is more honest. Typical brands get sensible partn
 
 ## Remaining limitations, ranked by effect on the central task
 
-1. **The partner pool is 16 made-up brands**, so results repeat. Real applications in Supabase aren't matched yet.
+1. **The partner pool is 16 made-up brands**, so results repeat and some customer types have no good partner at all.
 2. **Live AI only runs for viewers signed in to claude.ai.** Everyone else sees Simulated mode, which can't recognise out-of-scope businesses and still matches on shared words.
 3. **The live model can be stricter than the rules** (the risk case), and there's no "match me anyway" option after its follow-up questions.
 4. **Interested and Not a fit aren't saved in the demo**, and the partner brand is never asked.
-5. **The specific vs general split is my own judgment**, written into the prompt and the simulated word lists.
+5. **The specific vs general split is my own judgment**, written into the prompt and the simulated word lists. In live mode the model can still call a general trait specific (Fine Line in one of four runs).
 
 ## Next priorities
 
-1. Match real Loopedy applications instead of the sample pool, and run the same five cases on them.
+1. Grow the sample pool to around 50 brands across more customer types, using publicly available information about real DTC brands to make them realistic, with more borderline cases, and rerun the same five cases on it.
 2. After the AI asks follow-up questions, let the founder answer inline or continue with general-overlap matches.
 3. Make the match two-sided, so contact details are only shared when both brands say Interested.
