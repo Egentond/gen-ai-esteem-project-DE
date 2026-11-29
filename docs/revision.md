@@ -1,7 +1,5 @@
 # Prototype Revision
 
-Loopedy Match, ESTM 60244, November 19 2026. Daniel Egenton.
-
 **Live prototype:** https://claude.ai/artifact/2Lc7H5mE5YNC6EGaevFbgf
 **Running code:** `prototype/index.html`. The same logic is ported into the Next.js app in `src/lib/matching/`.
 
