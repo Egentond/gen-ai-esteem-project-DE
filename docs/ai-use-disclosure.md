@@ -33,7 +33,8 @@
 
 ## AI inside the product
 
-| ||
+| | |
+| --- | --- |
 | **Task** | Read a founder's application, decide whether Loopedy suits them, and rate each candidate partner for competition and customer overlap |
 | **Input** | Category, size, customer description and collab formats, plus the candidates left after the rules |
 | **Output** | A brand profile (or follow-up questions, or an out-of-scope note), then for each candidate: competes or not, the most specific shared trait, a fit rating, quotes and a suggested collab |
