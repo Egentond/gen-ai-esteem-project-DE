@@ -24,8 +24,8 @@ This is my semester project for ESTM 60244. This README is the guide to the **Pr
 ## Milestone documents
 
 - **[Revision write-up](docs/revision.md):** what AI does and what's simulated, response to peer feedback, priority improvements, five test cases with before-and-after, what the evidence shows, risk response, limitations and next priorities.
-- **[AI-use disclosure (draft)](docs/ai-use-disclosure.md)**
-- [First working slice write-up](docs/first-working-slice.md), from the previous milestone.
+- **[AI-use disclosure](docs/ai-use-disclosure.md)**
+- **[First working slice write-up](docs/first-working-slice.md)**, from the previous milestone.
 
 ## What changed in this revision
 
