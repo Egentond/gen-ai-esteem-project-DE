@@ -1,7 +1,5 @@
 # AI-use disclosure
 
-Loopedy Match, ESTM 60244. Daniel Egenton. Covers Problem Framing, the First Working Slice, the Prototype Revision and the Final Project.
-
 ## Tools used
 
 - **Claude - chat.** I provided it with the context of each assignment and what requirements were needed at each milestone copied from the Notion page to help keep me on track throughout and make sure that I was submitting each required item. It helped me write a lot of the code for each milestone whilst explaining in detail each new code block that was added to make sure that I understood the changes.
