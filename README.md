@@ -19,7 +19,7 @@ This is my semester project for ESTM 60244. This README is the guide to the **Pr
 
 ## Demo video
 
-**[Watch the draft demo on Google Drive](https://drive.google.com/file/d/11QQqoGpVjYGkjcw8WGnTZtnEJw_UWGpf/view?usp=sharing)** (viewing access for Emelia Hughes and Samuel Huang).
+**[Watch the draft demo on Google Drive](https://drive.google.com/file/d/11QQqoGpVjYGkjcw8WGnTZtnEJw_UWGpf/view?usp=sharing)**.
 
 ## Milestone documents
 
