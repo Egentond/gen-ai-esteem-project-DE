@@ -4,7 +4,7 @@ Loopedy matches small DTC brands with non-competing brands that already sell to 
 
 **Intended user:** the founder of a small Shopify brand, roughly 100 to 2,000 orders a month, with nobody on the team working on partnerships.
 
-This is my semester project for ESTM 60244. This README is the guide to the **Prototype Revision** milestone.
+This README is the guide to the Final Project milestone for ESTM 60244.
 
 ## Try it
 
@@ -19,13 +19,14 @@ This is my semester project for ESTM 60244. This README is the guide to the **Pr
 
 ## Demo video
 
-**[Watch the draft demo on Google Drive](https://drive.google.com/file/d/11QQqoGpVjYGkjcw8WGnTZtnEJw_UWGpf/view?usp=sharing)**.
+**[Watch the demo on Google Drive](https://drive.google.com/file/d/11QQqoGpVjYGkjcw8WGnTZtnEJw_UWGpf/view?usp=sharing)**.
 
-## Milestone documents
+## Final project documents
 
-- **[Revision write-up](docs/revision.md):** what AI does and what's simulated, response to peer feedback, priority improvements, five test cases with before-and-after, what the evidence shows, risk response, limitations and next priorities.
+- **[Final PRD](prd-final.md)**
+- **[Implementation and ethics write-up](implementation-ethics.md)**
+- **[Test results](docs/revision.md#evaluation)**, **[peer feedback response](docs/revision.md#response-to-peer-feedback)** and **[before-and-after comparison](docs/revision.md#before-and-after)**, from the checkpoint
 - **[AI-use disclosure](docs/ai-use-disclosure.md)**
-- **[First working slice write-up](docs/first-working-slice.md)**, from the previous milestone.
 
 ## What changed in this revision
 
