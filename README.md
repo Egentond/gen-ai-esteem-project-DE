@@ -19,7 +19,7 @@ This README is the guide to the Final Project milestone for ESTM 60244.
 
 ## Demo video
 
-**[Watch the demo on Google Drive](https://drive.google.com/file/d/11QQqoGpVjYGkjcw8WGnTZtnEJw_UWGpf/view?usp=sharing)**.
+**[Watch the demo on Google Drive](https://drive.google.com/file/d/1KMfz2u-C8_img2mNHK12tjYFOUTnjIjv/view?usp=sharing)**.
 
 ## Final project documents
 
