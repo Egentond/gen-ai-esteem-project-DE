@@ -9,7 +9,7 @@
 
 - **Code.** Wrote most of the code to my specifications: the five-step pipeline, the Wizard of Oz stand-in, Live AI mode with fallback, the input checklist, the fit-label check and the in-page evaluation runner. It also ported the logic to the Next.js app.
 - **Testing.** Ran the October code unchanged on the new inputs, so the before-and-after comparison was real, and built the runner that checks each case against my criteria.
-- **Drafting and review.** For the README, `docs/revision.md` and this disclosure, Claude drafted from my notes, test results and decisions, and I rewrote parts in my own words. For the final submission, Claude drafted `prd-final.md`, and `implementation-ethics.md` from my notes and my checkpoint materials on GitHub. I expanded on the descriptions, edited and fact-checked them against my test results and the product specifications from the previous checkpoint.
+- **Drafting and review.** For the README, `docs/revision.md` and this disclosure, Claude drafted outlines from my notes, test results and decisions, and I wrote each part in my own words. For the final submission, Claude drafted the outlines for the `prd-final.md`, and `implementation-ethics.md` from my notes and my checkpoint materials on GitHub. I wrote the core content, edited and fact-checked all claims against my test results and the product specifications from the previous checkpoint.
 
 ## Representative prompts
 
